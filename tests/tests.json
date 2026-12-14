@@ -1,0 +1,46 @@
+[
+  {
+    "name": "install test dependencies",
+    "cmd": [
+      "npm",
+      "ci",
+      "--ignore-scripts"
+    ],
+    "requires": [
+      "npm"
+    ]
+  },
+  {
+    "name": "type-check core and three.js examples",
+    "cmd": [
+      "node",
+      "node_modules/typescript/bin/tsc",
+      "-p",
+      "tests/tsconfig.json"
+    ],
+    "requires": [
+      "node"
+    ]
+  },
+  {
+    "name": "core and three.js behaviour tests",
+    "cmd": [
+      "node",
+      "--test",
+      "tests/"
+    ],
+    "requires": [
+      "node"
+    ]
+  },
+  {
+    "name": "godot follow camera syntax",
+    "cmd": [
+      "gdparse",
+      "examples/godot/follow_camera.gd"
+    ],
+    "requires": [
+      "gdparse"
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "name": "gamedev-camera-skill-tests",
+  "private": true,
+  "description": "Test dependencies only; the skill itself has no runtime dependencies.",
+  "type": "module",
+  "devDependencies": {
+    "three": "0.187.0",
+    "@types/three": "0.187.0",
+    "@types/node": "26.6.12",
+    "typescript": "7.0.2"
+  }
+}

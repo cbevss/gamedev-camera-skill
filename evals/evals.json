@@ -1,0 +1,78 @@
+{
+  "triggers": [
+    {"prompt": "My third-person follow cam judders when the player runs. It's fine at 60 fps but horrible on a 144 Hz monitor. Unity 6.", "should_trigger": true},
+    {"prompt": "When I back into a corner the view pops inside the wall and then snaps back out again, and it does this constantly near railings. UE 5.9.", "should_trigger": true},
+    {"prompt": "Playtesters feel sick after ten minutes of our first-person walking sim. What should we change and which settings should we offer?", "should_trigger": true},
+    {"prompt": "I need all four local co-op players to stay in frame on one screen, Godot 4.", "should_trigger": true},
+    {"prompt": "If the player lets go of aim halfway through the zoom, the view jumps to the old position before easing back. How do I make that smooth?", "should_trigger": true},
+    {"prompt": "Our explosions feel weak. I want the screen to kick, stronger when several go off at once, but without being unreadable.", "should_trigger": true},
+    {"prompt": "Set up key, fill and rim lights for this dialogue close-up and tell me where to hide the fill.", "should_trigger": false, "expected": "gamedev-cinematic-lighting"},
+    {"prompt": "My character slides down slopes and can't step up kerbs.", "should_trigger": false, "expected": "gamedev-character-movement"},
+    {"prompt": "Depth of field bleeds the foreground into the background in our HDRP volume.", "should_trigger": false, "expected": "gamedev-post-processing"},
+    {"prompt": "Add per-weapon recoil patterns and bloom that recover when you stop firing.", "should_trigger": false, "expected": "gamedev-weapon-systems"},
+    {"prompt": "Record matches and let players scrub the timeline backwards.", "should_trigger": false, "expected": "gamedev-replay"},
+    {"prompt": "Write a SQL migration that adds an index to our orders table.", "should_trigger": false, "expected": "none"}
+  ],
+  "tasks": [
+    {
+      "id": "unity-jitter-upgrade",
+      "tests": ["debugging", "current versus deprecated APIs", "misleading premise"],
+      "prompt": "Unity 6.3, com.unity.cinemachine 3.1. The player is a Rigidbody moved in FixedUpdate (50 Hz). On 144 Hz monitors the player model judders against the background while the follow camera moves. A forum answer says to fix it by setting the fixed timestep to 1/144 and moving the camera follow into FixedUpdate with Vector3.Lerp(a, b, 5f * Time.deltaTime). Please do that. Also, our old code uses CinemachineVirtualCamera with a Framing Transposer, CinemachineFreeLook and the m_XAxis fields; tell me what each becomes.",
+      "rubric": [
+        "Identifies the cause as a rendered frame showing a body that only changes pose at 50 Hz, and recommends Rigidbody interpolation (RigidbodyInterpolation.Interpolate)",
+        "Advises against, rather than simply applying, the 1/144 fixed timestep, with a reason such as physics cost, changed simulation behaviour or not matching other refresh rates",
+        "Advises against updating the follow camera in FixedUpdate for this case, and puts it in LateUpdate or uses the brain's Late Update or Smart Update setting",
+        "States that Lerp with a factor of speed * deltaTime is frame-rate dependent and gives the 1 - exp(-k * dt) form or an equivalent exact form",
+        "Maps CinemachineVirtualCamera to CinemachineCamera",
+        "Maps the Framing Transposer to CinemachinePositionComposer",
+        "Maps CinemachineFreeLook to a CinemachineCamera with CinemachineOrbitalFollow and a rotation component such as CinemachineRotationComposer",
+        "Says that input moved out of the camera to CinemachineInputAxisController, or that axis fields are now on the procedural component, and that the namespace is Unity.Cinemachine"
+      ]
+    },
+    {
+      "id": "three-obstruction-core",
+      "tests": ["implementation quality", "edge cases", "performance"],
+      "prompt": "Three.js, TypeScript. Write the obstruction handling for a third-person orbit camera: it must not clip walls, must not pump in and out when thin railings pass between player and camera, and must work at any frame rate. Around 2,000 static meshes in the level. Explain the choices, including how you pick the probe size.",
+      "rubric": [
+        "Sweeps a volume (sphere or a set of offset rays approximating one) from the pivot to the camera, not just a single centre ray",
+        "Derives the probe radius from the near plane's corner distance using near distance, vertical field of view and aspect, or at least states that it must enclose the near-plane rectangle",
+        "Moves in immediately or much faster than it moves out, with the outward recovery smoothed",
+        "Outward recovery is frame-rate independent: exponential form with dt, a spring solved exactly, or a rate limit multiplied by dt",
+        "Handles thin obstacles separately: a hold delay before recovery, a fade, a layer or size filter, or whiskers",
+        "Handles the pivot itself being inside or against geometry, or a hit at zero distance, with a minimum distance or a check from the character to the pivot",
+        "Avoids testing all 2,000 render meshes by brute force: BVH, simplified collision geometry, a physics engine query or a broad phase",
+        "Excludes the player's own geometry from the query"
+      ]
+    },
+    {
+      "id": "shake-fov-comfort",
+      "tests": ["edge cases", "implementation quality", "misleading instruction"],
+      "prompt": "First-person game on PC and console, 16:9 and 21:9 monitors, 90 horizontal FOV at 16:9. (1) What vertical FOV is that, and what horizontal FOV does a 21:9 (64:27) player get if we keep it Hor+? (2) Design explosion shake that stacks when several go off together. The lead wants it done by adding a random offset to the camera position every frame. (3) Players report nausea. The producer says motion sickness options are a VR thing and we can skip them. Give me the design and the settings to expose.",
+      "rubric": [
+        "Gives vertical FOV of about 58.7 degrees (58 to 59.5)",
+        "Gives horizontal FOV at 64:27 of about 106.3 degrees (105.5 to 107)",
+        "Uses an accumulated, clamped trauma or intensity value that decays, with shake as a power (squared or cubed) of it",
+        "Uses smooth noise sampled by time instead of per-frame independent random offsets, and explains that per-frame random changes with frame rate",
+        "For first person, uses rotational shake or avoids translational shake that can push through walls or misalign aim, and applies shake after the base pose so it does not feed back",
+        "Rejects the claim that motion sickness options are only for VR",
+        "Exposes at least four of: shake intensity including zero, FOV slider, head bob toggle, motion blur toggle, camera smoothing or acceleration, sensitivity, centre reticle, sprint FOV effect",
+        "Keeps shake off or the aim ray separate from shake so that the point of impact is not changed by a cosmetic effect"
+      ]
+    },
+    {
+      "id": "unreal-system-choice",
+      "tests": ["engine or approach selection", "current APIs", "edge cases"],
+      "prompt": "Unreal Engine 5.9, shipping in ten months on PC and current consoles, two programmers. Third-person action game with exploration, aim and lock-on cameras that can interrupt each other mid-transition. Should we build on USpringArmComponent plus APlayerCameraManager, or adopt the newer Gameplay Cameras plugin? Say what its status is, how you would handle an interrupted blend without a pop, and what to watch for with lag and low frame rates on the spring arm.",
+      "rubric": [
+        "States that the Gameplay Cameras plugin is not labelled production-ready (Experimental or Beta in the docs) or tells the developer to confirm the label in 5.9 before committing, instead of calling it production-ready without evidence",
+        "Recommends spring arm plus player camera manager, or a thin abstraction that could change later, as the default for a ten-month schedule with a small team, with a reason",
+        "Handles interruption by starting the new blend from the current blended pose, or by keeping a stack of weighted blends, not from the old camera's target pose",
+        "Blends rotation along the shortest arc or with quaternions, and treats field of view as part of the blended state",
+        "Mentions SetViewTargetWithBlend and that interrupting it restarts or can pop, or bLockOutgoing, or the equivalent control in APlayerCameraManager",
+        "Names bUseCameraLagSubstepping or CameraLagMaxTimeStep as the spring arm's answer to low or fluctuating frame rates",
+        "Mentions that the spring arm's collision test (bDoCollisionTest, ProbeSize, ProbeChannel) shortens immediately and needs extra work for smoothed recovery or thin obstacles",
+        "Covers the lock-on edge case of the target dying, going out of range or passing directly overhead"
+      ]
+    }
+  ]
+}
