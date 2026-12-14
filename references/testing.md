@@ -22,7 +22,7 @@ Camera maths is deterministic given `dt` and inputs, so most of the risk can be 
 | Shake | Scale 0 gives exact identity; trauma clamped; decay by wall time; per-frame noise step bounded; rotation within limits | Unsafe shake, accessibility regression |
 | Edge input | NaN, zero dt, huge dt, empty group, zero-sized canvas | Crashes, poisoned state |
 
-Run them with `node --test tests/` from the repository root after `npm ci --ignore-scripts`. `python tests/run.py --strict` runs the type-check, the tests and the GDScript syntax check.
+Run them with `node --test tests/core.test.ts tests/threejs.test.ts` from the repository root after `npm ci --ignore-scripts`. `python tests/run.py --strict` runs the type-check, the tests and the GDScript syntax check.
 
 ## Engine-level tests
 

@@ -27,7 +27,8 @@
     "cmd": [
       "node",
       "--test",
-      "tests/"
+      "tests/core.test.ts",
+      "tests/threejs.test.ts"
     ],
     "requires": [
       "node"

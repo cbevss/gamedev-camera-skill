@@ -25,7 +25,7 @@ The core is engine-neutral: right-handed, Y up, cameras look along local -Z, ang
 
 ```text
 npm ci --ignore-scripts
-node --test tests/
+node --test tests/core.test.ts tests/threejs.test.ts
 node node_modules/typescript/bin/tsc -p tests/tsconfig.json
 python tests/run.py --strict
 ```
